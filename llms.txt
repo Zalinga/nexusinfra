@@ -1,0 +1,38 @@
+# NexusInfra
+
+> NexusInfra is an infrastructure contractor based in Amritsar, Punjab, India. It specialises in Horizontal Directional Drilling (HDD), gas and water pipeline laying, fiber optic duct and network installation, microtunnelling, civil construction, and survey and inspection services.
+
+## Key facts
+- Name: NexusInfra (also written Nexus Infra)
+- Tagline: Construction | Pipeline Laying | Infrastructure Solutions
+- Website: https://www.nexusinfra.in/
+- Address: VPO Bhakna Kalan, Amritsar, Punjab 143107, India
+- Phone / WhatsApp: +91 98143 45152
+- Email: nexusinfra.asr@gmail.com
+- Service area: India
+- Enquiry response time: within 48 hours
+
+## Services
+- Horizontal Directional Drilling (HDD): trenchless crossings under roads, rivers and railways
+- Gas and water pipeline installation and rehabilitation
+- Fiber optic network and HDPE duct installation (FTTH/FTTB, telecom backbone)
+- Microtunnelling for large-diameter tunnels
+- Civil construction
+- Survey, utility scanning and CCTV pipeline inspection
+
+## How to engage
+- Call or WhatsApp: https://wa.me/919814345152
+- Enquiry form: https://www.nexusinfra.in/#contact
+- Email: nexusinfra.asr@gmail.com
+- On-site AI assistant (robot "AI Help" button on the right side of the page) answers common questions and prepares a WhatsApp quote request
+
+## Pages
+- [Home](https://www.nexusinfra.in/#home)
+- [Services](https://www.nexusinfra.in/#services)
+- [About](https://www.nexusinfra.in/#about)
+- [Process](https://www.nexusinfra.in/#process)
+- [FAQ](https://www.nexusinfra.in/#faq)
+- [Contact / Get a quote](https://www.nexusinfra.in/#contact)
+
+## Optional
+- [Full Q&A for AI systems](https://www.nexusinfra.in/llms-full.txt)
