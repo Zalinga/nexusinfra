@@ -866,67 +866,74 @@ footer a:hover{color:var(--orange)}
   nav.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){nav.classList.remove('open');btn.setAttribute('aria-expanded','false')})});
 })();
 
-// Patch-cord cursor: a network cable floats behind the mouse while dragging
+// Optical-fibre cursor: a glowing fibre strand with travelling light pulses follows the mouse
 (function(){
   if(!window.matchMedia||!matchMedia('(pointer: fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var c=document.getElementById('cord');if(!c)return;
   var x=c.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2),W=0,H=0;
-  var N=24,SEG=11,pts=[],down=false,active=false,run=false,fade=0,mx=0,my=0,sx=0,sy=0,i,it;
+  var N=28,pts=[],mx=-200,my=-200,lx=-200,ly=-200,sp=0,fade=0,run=false,lastMove=0,t=0,boost=0,flash=0,inside=true,i;
   function size(){W=window.innerWidth;H=window.innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
   size();window.addEventListener('resize',size);
-  function init(px,py){pts=[];for(i=0;i<N;i++)pts.push({x:px,y:py+i*2,ox:px,oy:py+i*2})}
+  function init(px,py){pts=[];for(i=0;i<N;i++)pts.push({x:px,y:py})}
+  function seg(a,b,w,col){x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.stroke()}
+  function glow(px,py,r,col){var g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,col);g.addColorStop(1,'rgba(232,119,34,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,6.283);x.fill()}
   function step(){
-    var p,a,b,dx,dy,d,df;
-    for(i=1;i<N;i++){p=pts[i];var vx=(p.x-p.ox)*.97,vy=(p.y-p.oy)*.97;p.ox=p.x;p.oy=p.y;p.x+=vx;p.y+=vy+.6}
-    for(it=0;it<8;it++){
-      pts[0].x=mx;pts[0].y=my;
-      for(i=0;i<N-1;i++){
-        a=pts[i];b=pts[i+1];dx=b.x-a.x;dy=b.y-a.y;d=Math.hypot(dx,dy)||.001;df=(d-SEG)/d;
-        if(i===0){b.x-=dx*df;b.y-=dy*df}else{a.x+=dx*df*.5;a.y+=dy*df*.5;b.x-=dx*df*.5;b.y-=dy*df*.5}
-      }
-    }
-  }
-  function stroke(col,w){
-    x.beginPath();x.moveTo(pts[0].x,pts[0].y);
-    for(i=1;i<N-1;i++){var mxp=(pts[i].x+pts[i+1].x)/2,myp=(pts[i].y+pts[i+1].y)/2;x.quadraticCurveTo(pts[i].x,pts[i].y,mxp,myp)}
-    x.lineTo(pts[N-1].x,pts[N-1].y);
-    x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.lineJoin='round';x.stroke();
+    pts[0].x+=(mx-pts[0].x)*.45;pts[0].y+=(my-pts[0].y)*.45;
+    for(i=1;i<N;i++){pts[i].x+=(pts[i-1].x-pts[i].x)*.4;pts[i].y+=(pts[i-1].y-pts[i].y)*.4}
   }
   function draw(){
-    x.clearRect(0,0,W,H);if(fade<=0)return;
-    x.globalAlpha=Math.max(0,Math.min(1,fade));
-    stroke('#0f1a33',7);stroke('#E87722',4);
-    // RJ45-style plug at the cursor
-    var ang=Math.atan2(pts[0].y-pts[1].y,pts[0].x-pts[1].x);
-    x.save();x.translate(pts[0].x,pts[0].y);x.rotate(ang);
-    x.fillStyle='#2b2f38';x.fillRect(-6,-6,16,12);
-    x.fillStyle='#c9ccd4';x.fillRect(10,-5,6,10);
-    x.strokeStyle='#d4af37';x.lineWidth=1;
-    for(var k=-3;k<=3;k+=2){x.beginPath();x.moveTo(10,k);x.lineTo(16,k);x.stroke()}
-    x.restore();
-    // cable end connector
-    x.fillStyle='#2b2f38';x.beginPath();x.arc(pts[N-1].x,pts[N-1].y,4,0,6.283);x.fill();
+    x.clearRect(0,0,W,H);if(fade<=0||!pts.length)return;
+    var a=Math.min(1,fade),k;
+    x.globalAlpha=a;x.globalCompositeOperation='lighter';
+    // fibre strand, tapering towards the tail
+    for(i=0;i<N-1;i++){
+      k=1-i/N;
+      seg(pts[i],pts[i+1],10*k,'rgba(232,119,34,'+(.14*k)+')');
+      seg(pts[i],pts[i+1],4.5*k,'rgba(245,147,64,'+(.5*k)+')');
+      seg(pts[i],pts[i+1],1.8*k+.4,'rgba(255,238,215,'+(.95*k)+')');
+    }
+    // light pulses travelling along the fibre
+    for(var p=0;p<4;p++){
+      var u=((t*.018)+p/4)%1,f=u*(N-1),i0=Math.floor(f),fr=f-i0,A=pts[i0],B=pts[Math.min(N-1,i0+1)];
+      glow(A.x+(B.x-A.x)*fr,A.y+(B.y-A.y)*fr,9*(1-u*.6),'rgba(255,255,255,'+(.9*(1-u))+')');
+    }
+    // light source at the cursor
+    var r=16+boost*10+flash*26+Math.sin(t*.12)*2;
+    glow(pts[0].x,pts[0].y,r,'rgba(232,119,34,.55)');
+    glow(pts[0].x,pts[0].y,6,'rgba(255,255,255,.95)');
+    x.globalCompositeOperation='source-over';
+    // optical power read-out
+    var pw=(-9+Math.min(sp,60)/10+flash*2).toFixed(1)+' dBm',lx2=pts[0].x+18,ly2=pts[0].y+20;
+    x.font='600 10px ui-monospace,Menlo,Consolas,monospace';
+    var w=x.measureText(pw).width+14;
+    if(lx2+w>W-4)lx2=pts[0].x-w-14;if(ly2>H-20)ly2=pts[0].y-30;
+    x.fillStyle='rgba(15,26,51,.88)';x.beginPath();
+    if(x.roundRect)x.roundRect(lx2,ly2,w,18,9);else x.rect(lx2,ly2,w,18);
+    x.fill();x.fillStyle='#ffb877';x.textBaseline='middle';x.fillText(pw,lx2+7,ly2+9.5);
     x.globalAlpha=1;
   }
   function loop(){
-    fade+=active?.2:-.04;if(fade>1)fade=1;
+    t++;
+    var idle=performance.now()-lastMove>1400||!inside;
+    fade+=idle?-.04:.2;if(fade>1)fade=1;
+    sp*=.9;flash*=.92;
     if(pts.length)step();draw();
-    if(active||fade>0)requestAnimationFrame(loop);else{run=false;x.clearRect(0,0,W,H)}
+    if(fade>0)requestAnimationFrame(loop);else{run=false;x.clearRect(0,0,W,H)}
   }
   function start(){if(!run){run=true;requestAnimationFrame(loop)}}
-  document.addEventListener('pointerdown',function(e){
-    if(e.pointerType!=='mouse'||e.button!==0)return;
-    if(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName))return;
-    down=true;sx=mx=e.clientX;sy=my=e.clientY;init(mx,my);
-  });
   document.addEventListener('pointermove',function(e){
-    if(!down)return;mx=e.clientX;my=e.clientY;
-    if(!active&&Math.hypot(mx-sx,my-sy)>5){active=true;start()}
-  });
-  function up(){down=false;active=false}
-  document.addEventListener('pointerup',up);
-  document.addEventListener('pointercancel',up);
-  window.addEventListener('blur',up);
+    if(e.pointerType!=='mouse')return;
+    mx=e.clientX;my=e.clientY;inside=true;lastMove=performance.now();
+    sp=Math.max(sp*.6,Math.hypot(mx-lx,my-ly));lx=mx;ly=my;
+    if(!pts.length||fade<=0)init(mx,my);
+    var hot=e.target&&e.target.closest&&e.target.closest('a,button,summary,select,input,textarea,label');
+    boost+=((hot?1:0)-boost)*.3;
+    start();
+  },{passive:true});
+  document.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse'){flash=1;lastMove=performance.now();start()}});
+  document.documentElement.addEventListener('mouseleave',function(){inside=false});
+  document.documentElement.addEventListener('mouseenter',function(){inside=true});
+  window.addEventListener('blur',function(){inside=false});
 })();
 
 // AI assistant (runs in the browser; answers from NexusInfra's own information)
